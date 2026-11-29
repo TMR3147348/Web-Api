@@ -1,5 +1,6 @@
-﻿using Entities;
+﻿using Entity;
 using Microsoft.EntityFrameworkCore;
+using MyWebApi.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,14 +11,14 @@ namespace Repository
 {
     public class ProductRepository : IProductRepository
     {
-        MyDataBaseContext db;
+        JewlaryShopContext db;
 
-        public ProductRepository(MyDataBaseContext db)
+        public ProductRepository(JewlaryShopContext db)
         {
             this.db = db;
         }
 
-        public async Task<(List<Product> Items, int TotalCount)> getProducts(int position, int skip, string? desc
+        public async Task<(List<Product> Items, int TotalCount)> GetProducts(int position, int skip, string? desc,
             int?[] categoryIds)
 
         { 
@@ -33,8 +34,9 @@ namespace Repository
                 List<Product> products = await query.Skip((position - 1) * skip)
                     .Take(skip).Include(product => product.Category).ToListAsync();
                 var total = await query.CountAsync();
-                return (products, total);|
+                return (products, total);
         }
-        
+
+       
     }
 }

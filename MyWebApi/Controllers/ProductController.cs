@@ -2,6 +2,7 @@
 using Entity;
 using Microsoft.AspNetCore.Mvc;
 using Services;
+using MyWebApi.Models;
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace MyWebApi.Controllers
@@ -13,13 +14,13 @@ namespace MyWebApi.Controllers
         IProductService productService;
         public ProductController(IProductService productService)
         {
-            productService = productService;
+            this.productService = productService;
         }
         // GET: api/<ProductController>
         [HttpGet]
-        public async Task<List<Product>> Get()
+        public async Task<(List<Product> Items, int TotalCount)> Get(int position, int skip, string? desc, int?[] categoryIds)
         {
-            return await productService.GetProducts();
+            return await productService.GetProducts(position, skip, desc, categoryIds);
         }
 
         // GET api/<ProductController>/5

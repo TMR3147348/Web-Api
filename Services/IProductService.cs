@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MyWebApi.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,6 +9,6 @@ namespace Services
 {
     public interface IProductService
     {
-        Task<List<Product>, int> GetProducts(int position, int skip, string? desc, int?[] categoryIds);
+        public Task<(List<Product> Items, int TotalCount)> GetProducts(int position, int skip, string? desc, int?[] categoryIds);
     }
 }

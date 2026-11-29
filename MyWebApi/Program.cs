@@ -1,6 +1,7 @@
+using Microsoft.EntityFrameworkCore;
+using MyWebApi.Models;
 using Repository;
 using Services;
-using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,8 +13,8 @@ builder.Services.AddControllers();
 builder.Services.AddTransient<IUserRepository, UserRepository>();
 builder.Services.AddTransient<IUserService, UserService>();
 
-builder.service.AddDbContext<MyDataBaseContext>(option =>
-option.UseSqlServes(builder.Configuration.GetConnectionString("School")),ServiceLifetime.Transient);
+builder.Services.AddDbContext<JewlaryShopContext>(option =>
+option.UseSqlServer(builder.Configuration.GetConnectionString("School")),ServiceLifetime.Transient);
 
 var app = builder.Build();
 // Configure the HTTP request pipeline.

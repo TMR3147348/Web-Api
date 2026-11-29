@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MyWebApi.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,17 +9,19 @@ namespace Repository
 {
     public class OrderRepository:IOrderRepository
     {
-        MyDataBaseContext db;
+        JewlaryShopContext db;
 
-        public ProductRepository(MyDataBaseContext db)
+        public OrderRepository(JewlaryShopContext db)
         {
             this.db = db;
         }
-        public async Task<order> CreateOrder(Order order)
+        public async Task<Order> CreateOrder(Order order)
         {
             await db.Orders.AddAsync(order);
             await db.SaveChangesAsync();
             return order;
         }
+
+        
     }
 }

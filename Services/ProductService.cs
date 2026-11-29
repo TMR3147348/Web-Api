@@ -1,4 +1,5 @@
-﻿using Repository;
+﻿using MyWebApi.Models;
+using Repository;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,17 +10,17 @@ namespace Services
 {
     public class ProductService:IProductService
     {
-        IProductRepository productservice;
-        public ProductService(IProductRepository reposproductserviceitory)
+        IProductRepository productRepository;
+        public ProductService(IProductRepository productRepository)
         {
-            this.productservice = productservice;
+            this.productRepository = productRepository;
         }
 
 
 
-        public async Task<List<Product> ,int > GetProducts()
+        public async Task<(List<Product> Items, int TotalCount)> GetProducts(int position, int skip, string? desc, int?[] categoryIds)
         {
-            return await productservice.GetProducts();
+            return await productRepository.GetProducts(position, skip, desc, categoryIds);
         }
     }
 }

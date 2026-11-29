@@ -5,21 +5,25 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MyWebApi.Models;
+
 namespace Services
 {
     public class CategoryService:ICategoryService
     {
-        IUserRepository userrepository;
-        public CategoryService(ICategoryService userrepository)
+        ICategoryRepository categoryrepository;
+        public CategoryService(ICategoryRepository categoryrepository)
         {
-            this.userrepository = userrepository;
+            this.categoryrepository = categoryrepository                            ;
         }
 
 
 
         public async Task<List<Category>> GetCategories()
         {
-            return await userrepository.GetCategories();
+            return await categoryrepository.GetCategories();
         }
+
+       
     }
 }

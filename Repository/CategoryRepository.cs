@@ -1,25 +1,29 @@
-﻿using System;
+﻿using Entity;
+using Microsoft.EntityFrameworkCore;
+using MyWebApi.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Entity;
 
 namespace Repository
 {
-    public class CategoryRepository
+    public class CategoryRepository : ICategoryRepository
     {
 
-        MyDataBaseContext db;
+        JewlaryShopContext db;
 
-        public ProductRepository(MyDataBaseContext db)
+        public CategoryRepository(JewlaryShopContext db)
         {
             this.db = db;
         }
 
-        async Task<List<Category>> GetCategories()
+        public async Task<List<Category>> GetCategories()
         {
             return await db.Categories.ToListAsync();
         }
+
+        
     }
 }
