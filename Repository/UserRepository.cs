@@ -13,6 +13,10 @@ namespace Repository
         }
 
 
+        //The assignment asks for no file access: the data is in the database now, so read it through the DbContext
+        //A full path on a disk (for example one starting with D:) only works on this computer: use a path relative to the project, and no file name ending in .txt in the string
+        //The data file DB.txt isn't in the repo, so the app fails until it is created or added to the repo
+        //The assignment asks all functions to use async/await: return Task<User> and await the database call
         public User GetUserById(int id)
         {
             string filePath = "D:\\שנה ב\\WebAPI\\MyWebApi\\DB.txt";

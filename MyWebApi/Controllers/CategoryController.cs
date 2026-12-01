@@ -24,6 +24,7 @@ namespace MyWebApi.Controllers
 
         // GET api/<CategoryController>/5
         [HttpGet("{id}")]
+        //The assignment asks all functions to use async/await: return Task<string> and await the call
         public string Get(int id)
         {
             return "value";

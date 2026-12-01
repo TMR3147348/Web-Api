@@ -10,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 
 
+//Who registers ICategoryService, IOrderService, IProductService and the repository interfaces? The assignment asks each interface a constructor takes to be registered with AddScoped, AddTransient or AddSingleton
 builder.Services.AddTransient<IUserRepository, UserRepository>();
 builder.Services.AddTransient<IUserService, UserService>();
 

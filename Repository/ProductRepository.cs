@@ -25,6 +25,7 @@ namespace Repository
 
                 var query = db.Products.Where(product =>
                 (desc == null ? (true) : (product.Description.Contains(desc)))
+                //Where do minPrice and maxPrice come from? They are not declared in this method, so the project does not build
                 && ((minPrice == null) ? (true) : (product.Price >= minPrice))
                 && ((maxPrice == null) ? (true) : (product.Price <= maxPrice))
                 && ((categoryIds.Length == 0) ? (true) : (categoryIds.Contains(product.CategoryId))))
