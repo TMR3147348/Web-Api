@@ -13,8 +13,10 @@ namespace Repository
         }
 
 
+        //The assignment asks all functions to use async/await: return Task<User> and use the DbContext with await
         public User GetUserById(int id)
         {
+            //The assignment asks for no trace of the old data file in the code: the repository reads and writes through the DbContext. Also, a full path on your disk (D:\...) doesn't work on another computer
             string filePath = "D:\\שנה ב\\WebAPI\\MyWebApi\\DB.txt";
             using (StreamReader reader = System.IO.File.OpenText(filePath))
             {

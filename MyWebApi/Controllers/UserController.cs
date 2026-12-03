@@ -15,6 +15,7 @@ namespace MyWebApi.Controllers
     public class UserController : ControllerBase
     {
         IUserService userservice;
+        //The assignment asks to write a log message with ILogger when a user logs in: receive ILogger<UserController> (or in the service) in the constructor and call it in the login code
         public UserController (IUserService UserService) 
         {
             this.userservice = UserService;
@@ -76,6 +77,7 @@ namespace MyWebApi.Controllers
 
         // PUT api/<UserController>/5
         [HttpPut("{id}")]
+        //The assignment asks PUT to return Ok(): change void to IActionResult and return Ok() at the end
         public void Put(int id, [FromBody] User user)
         {
 //            string filePath = "D:\\שנה ב\\WebAPI\\MyWebApi\\DB.txt";
