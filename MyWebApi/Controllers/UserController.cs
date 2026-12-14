@@ -1,112 +1,85 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.Data;
-using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
-using Zxcvbn;
 using Entity;
+using Microsoft.AspNetCore.Mvc;
 using Services;
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace MyWebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-
     public class UserController : ControllerBase
     {
-        IUserService userservice;
-        public UserController (IUserService UserService) 
+        private readonly IUserService userservice;
+
+        public UserController(IUserService userService)
         {
-            this.userservice = UserService;
+            userservice = userService;
         }
-        // GET: api/<UserController>
+
         [HttpGet]
-        public IEnumerable<string> Get()
+        public async Task<ActionResult<List<User>>> Get()
         {
-            return userservice.Get();
+            return Ok(await userservice.GetAsync());
         }
 
-        //GET api/<UserController>/5
         [HttpGet("{id}")]
-        public ActionResult<User> Get(int id)
+        public async Task<ActionResult<User>> Get(int id)
         {
-            User user= userservice.Get(id);
-            if (user == null)
-                return NotFound($"לא נמצא המשתנה{id}");
-            else
-                return Ok(user);
-
-            
-        }
-        [HttpPost("Check")]
-        public int PostCheck([FromBody] string password)
-        {
-            return userservice.PostCheck(password);
-
-        }
-
-
-        [HttpPost("login")]
-        public ActionResult<User> PostLogin([FromBody] Login login)
-        {
-            var user= userservice.PostLogin(login);
+            var user = await userservice.GetAsync(id);
 
             if (user == null)
-                return NoContent();
+                return NotFound($"המשתמש {id} לא נמצא");
+
             return Ok(user);
         }
 
-        // POST api/<UserController>
+        [HttpPost("Check")]
+        public ActionResult<int> PostCheck([FromBody] string password)
+        {
+            return Ok(userservice.PostCheck(password));
+        }
+
+        [HttpPost("login")]
+        public async Task<ActionResult<User>> PostLogin([FromBody] Login login)
+        {
+            var user = await userservice.PostLoginAsync(login);
+
+            if (user == null)
+                return Unauthorized("האימייל או הסיסמה אינם נכונים");
+
+            return Ok(user);
+        }
+
         [HttpPost]
-
-        public ActionResult<User> Post([FromBody] User user)
+        public async Task<ActionResult<User>> Post([FromBody] User user)
         {
-            //string filePath = "D:\\שנה ב\\WebAPI\\MyWebApi\\DB.txt";
-            //int numberOfUsers = System.IO.File.ReadLines(filePath).Count();
-            //user.id = numberOfUsers + 1;
-            //string userJson = JsonSerializer.Serialize(user);
-            //System.IO.File.AppendAllText(filePath, userJson +
-            //Environment.NewLine);
-            //return CreatedAtAction(nameof(Get), new { id = user.id },
-            //user);
-            user = userservice.Post(user);
-            return CreatedAtAction(nameof(Get), new { id = user.id },
-            user); 
+            var createdUser = await userservice.PostAsync(user);
+
+            if (createdUser == null)
+                return Conflict("כתובת האימייל כבר קיימת");
+
+            return CreatedAtAction(nameof(Get), new { id = createdUser.id }, createdUser);
         }
 
-        // PUT api/<UserController>/5
         [HttpPut("{id}")]
-        public void Put(int id, [FromBody] User user)
+        public async Task<IActionResult> Put(int id, [FromBody] User user)
         {
-//            string filePath = "D:\\שנה ב\\WebAPI\\MyWebApi\\DB.txt";
-//            string textToReplace = string.Empty;
-//            using (StreamReader reader =
-//            System.IO.File.OpenText(filePath))
-//            {
-//                string currentUserInFile;
-//                while ((currentUserInFile = reader.ReadLine()) != null)
-//                {
-//                    User user1 =
-//                    JsonSerializer.Deserialize<User>(currentUserInFile);
-//                    if (user1.id == user.id)
-//                        textToReplace = currentUserInFile;
-//                }
-//            }
-            
-//            if (textToReplace != string.Empty)
-//{
-//                string text = System.IO.File.ReadAllText(filePath);
-//                text = text.Replace(textToReplace,
-//                JsonSerializer.Serialize(user));
-//                System.IO.File.WriteAllText(filePath, text);
-//            }
-            userservice.Put(id, user);
+            var updated = await userservice.PutAsync(id, user);
+
+            if (!updated)
+                return NotFound($"המשתמש {id} לא נמצא או שכתובת האימייל כבר קיימת");
+
+            return NoContent();
         }
 
-        // DELETE api/<UserController>/5
         [HttpDelete("{id}")]
-        public void Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
+            var deleted = await userservice.DeleteAsync(id);
+
+            if (!deleted)
+                return NotFound($"המשתמש {id} לא נמצא");
+
+            return NoContent();
         }
     }
 }

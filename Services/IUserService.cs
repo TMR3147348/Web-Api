@@ -4,12 +4,12 @@ namespace Services
 {
     public interface IUserService
     {
-        void Delete(int id);
-        IEnumerable<string> Get();
+        Task<bool> DeleteAsync(int id);
+        Task<List<User>> GetAsync();
         int PostCheck(string password);
-        User Get(int id);
-        User Post(User user);
-        User PostLogin(Login login);
-        void Put(int id, User user);
+        Task<User?> GetAsync(int id);
+        Task<User?> PostAsync(User user);
+        Task<User?> PostLoginAsync(Login login);
+        Task<bool> PutAsync(int id, User user);
     }
 }

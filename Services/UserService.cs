@@ -1,28 +1,26 @@
-﻿using System.Runtime.InteropServices;
-using System.Text.Json;
-using Entity;
+﻿using Entity;
 using Repository;
 using Zxcvbn;
+
 namespace Services
 {
     public class UserService : IUserService
     {
-        IUserRepository repository;
-       public  UserService(IUserRepository repository)
+        private readonly IUserRepository repository;
+
+        public UserService(IUserRepository repository)
         {
             this.repository = repository;
         }
 
-        
-
-        public IEnumerable<string> Get()
+        public Task<List<User>> GetAsync()
         {
-            return repository.GetUsers();
+            return repository.GetUsersAsync();
         }
 
-        public User Get(int id)
+        public Task<User?> GetAsync(int id)
         {
-            return repository.GetUserById(id);
+            return repository.GetUserByIdAsync(id);
         }
 
         public int PostCheck(string password)
@@ -34,27 +32,25 @@ namespace Services
             return score;
         }
 
-        public User PostLogin(Login login)
+        public Task<User?> PostLoginAsync(Login login)
         {
-            return repository.PostLogin(login);
+            return repository.PostLoginAsync(login);
         }
 
-        public User Post(User user)
+        public Task<User?> PostAsync(User user)
         {
-            return repository.AddUser(user);
+            return repository.AddUserAsync(user);
         }
 
-        public void Put(int id, User user)
+        public Task<bool> PutAsync(int id, User user)
         {
-            repository.UpdateUser(id, user);
+            return repository.UpdateUserAsync(id, user);
         }
 
-        public void Delete(int id)
+        public Task<bool> DeleteAsync(int id)
         {
+            return repository.DeleteUserAsync(id);
         }
-
-
     }
-
 }
 

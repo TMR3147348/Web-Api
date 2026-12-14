@@ -11,5 +11,6 @@ public partial class Category
 
     public string category_name { get; set; }
 
+    [JsonIgnore]
     public virtual ICollection<Product> Products { get; set; } = new List<Product>();
 }

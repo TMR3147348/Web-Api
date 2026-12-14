@@ -1,97 +1,121 @@
-﻿using System.Runtime.InteropServices;
-using System.Text.Json;
 using Entity;
+using Microsoft.EntityFrameworkCore;
+using MyWebApi.Models;
+using ApiUser = Entity.User;
+using DbUser = MyWebApi.Models.User;
+
 namespace Repository
 {
     public class UserRepository : IUserRepository
     {
+        private readonly JewlaryShopContext db;
 
-
-        public IEnumerable<string> GetUsers()
+        public UserRepository(JewlaryShopContext db)
         {
-            return new string[] { "value1", "value2" };
+            this.db = db;
         }
 
-
-        public User GetUserById(int id)
+        public async Task<List<ApiUser>> GetUsersAsync()
         {
-            string filePath = "D:\\שנה ב\\WebAPI\\MyWebApi\\DB.txt";
-            using (StreamReader reader = System.IO.File.OpenText(filePath))
-            {
-                string? currentUserInFile;
-                while ((currentUserInFile = reader.ReadLine()) != null)
+            return await db.Users
+                .AsNoTracking()
+                .Select(user => new ApiUser
                 {
-                    User user =
-                    JsonSerializer.Deserialize<User>(currentUserInFile);
-                    if (user.id == id)
-                        return user;
-                }
-            }
-            return null;
+                    id = user.id,
+                    email = user.Email,
+                    firstname = user.FirstName,
+                    lastname = user.LastName
+                })
+                .ToListAsync();
         }
 
-
-        public User PostLogin(Login login)
+        public async Task<ApiUser?> GetUserByIdAsync(int id)
         {
-            string filePath = "D:\\שנה ב\\WebAPI\\MyWebApi\\DB.txt";
-            using (StreamReader reader = System.IO.File.OpenText(filePath))
+            var user = await db.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(user => user.id == id);
+
+            return user == null ? null : ToApiUser(user);
+        }
+
+        public async Task<ApiUser?> PostLoginAsync(Login login)
+        {
+            var user = await db.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(user =>
+                    user.Email == login.email &&
+                    user.Password == login.password);
+
+            return user == null ? null : ToApiUser(user);
+        }
+
+        public async Task<ApiUser?> AddUserAsync(ApiUser user)
+        {
+            var emailAlreadyExists = await db.Users
+                .AnyAsync(existingUser => existingUser.Email == user.email);
+
+            if (emailAlreadyExists)
+                return null;
+
+            var dbUser = new DbUser
             {
-                string? currentUserInFile;
-                while ((currentUserInFile = reader.ReadLine()) != null)
-                {
-                    var user =
-                    JsonSerializer.Deserialize<User>(currentUserInFile);
-                    if (user.email == login.email && user.password == login.password)
-                        //CreatedAtAction(nameof(Get), new { id = user.id },user);
-                        return user;
-                }
-            }
+                Email = user.email,
+                Password = user.password,
+                FirstName = user.firstname,
+                LastName = user.lastname
+            };
 
-            return null;
-        }
+            db.Users.Add(dbUser);
+            await db.SaveChangesAsync();
 
-
-        public User AddUser(User user)
-        {
-            string filePath = "D:\\שנה ב\\WebAPI\\MyWebApi\\DB.txt";
-            int numberOfUsers = System.IO.File.ReadLines(filePath).Count();
-            user.id = numberOfUsers + 1;
-            var userJson = JsonSerializer.Serialize(user);
-            System.IO.File.AppendAllText(filePath, userJson +
-            Environment.NewLine);
+            user.id = dbUser.id;
             return user;
         }
 
-        public void UpdateUser(int id, User user)
+        public async Task<bool> UpdateUserAsync(int id, ApiUser user)
         {
-            string filePath = "D:\\שנה ב\\WebAPI\\MyWebApi\\DB.txt";
-            string textToReplace = string.Empty;
-            using (StreamReader reader =
-            System.IO.File.OpenText(filePath))
-            {
-                string currentUserInFile;
-                while ((currentUserInFile = reader.ReadLine()) != null)
-                {
-                    User user1 =
-                    JsonSerializer.Deserialize<User>(currentUserInFile);
-                    if (user1.id == user.id)
-                        textToReplace = currentUserInFile;
-                }
-            }
+            var dbUser = await db.Users.FirstOrDefaultAsync(existingUser => existingUser.id == id);
 
-            if (textToReplace != string.Empty)
-            {
-                string text = System.IO.File.ReadAllText(filePath);
-                text = text.Replace(textToReplace,
-                JsonSerializer.Serialize(user));
-                System.IO.File.WriteAllText(filePath, text);
-            }
+            if (dbUser == null)
+                return false;
+
+            var emailAlreadyExists = await db.Users
+                .AnyAsync(existingUser => existingUser.Email == user.email && existingUser.id != id);
+
+            if (emailAlreadyExists)
+                return false;
+
+            dbUser.Email = user.email;
+            dbUser.Password = user.password;
+            dbUser.FirstName = user.firstname;
+            dbUser.LastName = user.lastname;
+
+            await db.SaveChangesAsync();
+            return true;
         }
 
-        public void DeleteUser(int id)
+        public async Task<bool> DeleteUserAsync(int id)
         {
+            var dbUser = await db.Users.FirstOrDefaultAsync(user => user.id == id);
+
+            if (dbUser == null)
+                return false;
+
+            db.Users.Remove(dbUser);
+            await db.SaveChangesAsync();
+            return true;
+        }
+
+        private static ApiUser ToApiUser(DbUser user)
+        {
+            return new ApiUser
+            {
+                id = user.id,
+                email = user.Email,
+                password = user.Password,
+                firstname = user.FirstName,
+                lastname = user.LastName
+            };
         }
     }
 }
-
-

@@ -4,11 +4,11 @@ namespace Repository
 {
     public interface IUserRepository
     {
-        User AddUser(User user);
-        void DeleteUser(int id);
-        User GetUserById(int id);
-        IEnumerable<string> GetUsers();
-        User PostLogin(Login login);
-        void UpdateUser(int id, User user);
+        Task<User?> AddUserAsync(User user);
+        Task<bool> DeleteUserAsync(int id);
+        Task<User?> GetUserByIdAsync(int id);
+        Task<List<User>> GetUsersAsync();
+        Task<User?> PostLoginAsync(Login login);
+        Task<bool> UpdateUserAsync(int id, User user);
     }
 }

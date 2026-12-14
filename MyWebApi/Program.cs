@@ -21,7 +21,7 @@ builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 
 builder.Services.AddDbContext<JewlaryShopContext>(option =>
-option.UseSqlServer(builder.Configuration.GetConnectionString("Home")),ServiceLifetime.Transient);
+option.UseSqlServer(builder.Configuration.GetConnectionString("School")),ServiceLifetime.Transient);
 
 var app = builder.Build();
 // Configure the HTTP request pipeline.
