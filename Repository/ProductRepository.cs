@@ -19,20 +19,20 @@ namespace Repository
         }
 
         public async Task<(List<Product> Items, int TotalCount)> GetProducts(int position, int skip, string? desc,
-            int?[] categoryIds)
+            int? minPrice, int? maxPrice, int?[] categoryIds)
 
         { 
 
                 var query = db.Products.Where(product =>
                 (desc == null ? (true) : (product.Description.Contains(desc)))
-                && ((minPrice == null) ? (true) : (product.Price >= minPrice))
-                && ((maxPrice == null) ? (true) : (product.Price <= maxPrice))
-                && ((categoryIds.Length == 0) ? (true) : (categoryIds.Contains(product.CategoryId))))
-                .OrderBy(product => product.Price);
+                && ((minPrice == null) ? (true) : (product.price >= minPrice))
+                && ((maxPrice == null) ? (true) : (product.price <= maxPrice))
+                && ((categoryIds == null || categoryIds.Length == 0) ? (true) : (categoryIds.Contains(product.CategoryId))))
+                .OrderBy(product => product.price);
 
                 Console.WriteLine(query.ToQueryString());
-                List<Product> products = await query.Skip((position - 1) * skip)
-                    .Take(skip).Include(product => product.Category).ToListAsync();
+                List<Product> products = await query.Include(product => product.Category)
+                    .Skip((position - 1) * skip).Take(skip).ToListAsync();
                 var total = await query.CountAsync();
                 return (products, total);
         }

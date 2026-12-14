@@ -18,9 +18,10 @@ namespace Services
 
 
 
-        public async Task<(List<Product> Items, int TotalCount)> GetProducts(int position, int skip, string? desc, int?[] categoryIds)
+        public async Task<(List<Product> Items, int TotalCount)> GetProducts(int position, int skip, string? desc,
+            int? minPrice, int? maxPrice, int?[] categoryIds)
         {
-            return await productRepository.GetProducts(position, skip, desc, categoryIds);
+            return await productRepository.GetProducts(position, skip, desc, minPrice, maxPrice, categoryIds);
         }
     }
 }
