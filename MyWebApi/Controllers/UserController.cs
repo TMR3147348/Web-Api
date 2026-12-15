@@ -1,6 +1,8 @@
 using Entity;
 using Microsoft.AspNetCore.Mvc;
 using Services;
+using MYDTO;
+using AutoMapper;   
 
 namespace MyWebApi.Controllers
 {
@@ -9,27 +11,30 @@ namespace MyWebApi.Controllers
     public class UserController : ControllerBase
     {
         private readonly IUserService userservice;
+        private readonly IMapper _mapper;
 
-        public UserController(IUserService userService)
+        public UserController(IUserService userService, IMapper mapper)
         {
             userservice = userService;
+            _mapper = mapper;
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<User>>> Get()
+        public async Task<ActionResult<List<UserResponseDTO>>> Get()
         {
-            return Ok(await userservice.GetAsync());
+            var users = await userservice.GetAsync();
+            return Ok(_mapper.Map<List<UserResponseDTO>>(users));
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<User>> Get(int id)
+        public async Task<ActionResult<UserResponseDTO>> Get(int id)
         {
             var user = await userservice.GetAsync(id);
 
             if (user == null)
                 return NotFound($"המשתמש {id} לא נמצא");
 
-            return Ok(user);
+            return Ok(_mapper.Map<UserResponseDTO>(user));
         }
 
         [HttpPost("Check")]
@@ -39,7 +44,7 @@ namespace MyWebApi.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<ActionResult<User>> PostLogin([FromBody] Login login)
+        public async Task<ActionResult<LoginUserRequestDTO>> PostLogin([FromBody] Login login)
         {
             var user = await userservice.PostLoginAsync(login);
 
@@ -50,14 +55,14 @@ namespace MyWebApi.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<User>> Post([FromBody] User user)
+        public async Task<ActionResult<UserRequestDTO>> Post([FromBody] User user)
         {
             var createdUser = await userservice.PostAsync(user);
 
             if (createdUser == null)
                 return Conflict("כתובת האימייל כבר קיימת");
 
-            return CreatedAtAction(nameof(Get), new { id = createdUser.id }, createdUser);
+            return CreatedAtAction(nameof(Get), new { id = createdUser.id }, _mapper.Map<UserRequestDTO>(createdUser));
         }
 
         [HttpPut("{id}")]

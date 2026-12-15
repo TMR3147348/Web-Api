@@ -2,6 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using MyWebApi.Models;
 using Repository;
 using Services;
+using MYDTO;
+using AutoMapper;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,9 +22,10 @@ builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
-
+builder.Services.AddAutoMapper(
+    configuration => configuration.AddProfile<MyWebApi.Mapper>());
 builder.Services.AddDbContext<JewlaryShopContext>(option =>
-option.UseSqlServer(builder.Configuration.GetConnectionString("School")),ServiceLifetime.Transient);
+option.UseSqlServer(builder.Configuration.GetConnectionString("Home")),ServiceLifetime.Transient);
 
 var app = builder.Build();
 // Configure the HTTP request pipeline.

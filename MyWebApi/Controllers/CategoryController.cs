@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Services;
 using MyWebApi.Models;
+using MYDTO;
+using AutoMapper;
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace MyWebApi.Controllers
@@ -11,15 +13,19 @@ namespace MyWebApi.Controllers
     public class CategoryController : ControllerBase
     {
         ICategoryService categoryservice;
-        public CategoryController(ICategoryService categoryService)
+        IMapper _mapper;
+        public CategoryController(ICategoryService categoryService, IMapper mapper)
         {
             categoryservice = categoryService;
+            _mapper = mapper;
         }
         // GET: api/<CategoryController>
         [HttpGet]
-        public async Task<List<Category>> Get()
+        public async Task<List<CategoryDTO>> Get()
         {
-            return await categoryservice.GetCategories();
+            var categories = await categoryservice.GetCategories();
+
+            return _mapper.Map<List<CategoryDTO>>(categories);
         }
 
         // GET api/<CategoryController>/5

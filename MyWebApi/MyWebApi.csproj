@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="17.0.0" />
     <PackageReference Include="Zxcvbn" Version="0.1.1" />
     <PackageReference Include="zxcvbn-core" Version="7.0.92" />
       <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
@@ -15,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Entity\Entity.csproj" />
+    <ProjectReference Include="..\MYDTO\MYDTO.csproj" />
     <ProjectReference Include="..\Services\Services.csproj" />
   </ItemGroup>
 

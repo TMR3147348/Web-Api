@@ -2,7 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Services;
 using MyWebApi.Models;
-
+using MYDTO;
+using AutoMapper;
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace MyWebApi.Controllers
@@ -12,9 +13,11 @@ namespace MyWebApi.Controllers
     public class OrderController : ControllerBase
     {
         IOrderService orderService;
-        public OrderController(IOrderService orderService)
+        IMapper _mapper;
+        public OrderController(IOrderService orderService, IMapper mapper)
         {
             this.orderService = orderService;
+            _mapper = mapper;
         }
         // GET: api/<OrderController>
         [HttpGet]
@@ -32,9 +35,10 @@ namespace MyWebApi.Controllers
 
         // POST api/<OrderController>
         [HttpPost]
-        public async Task<ActionResult<Order>> Post([FromBody] Order order)
+        public async Task<ActionResult<OrderDTO>> Post([FromBody] Order order)
         {
-            return await orderService.CreateOrder(order);
+            var createdOrder = await orderService.CreateOrder(order);
+            return _mapper.Map<OrderDTO>(createdOrder);
         }
 
         // PUT api/<OrderController>/5
