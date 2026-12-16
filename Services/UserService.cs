@@ -1,6 +1,8 @@
 ﻿using Entity;
 using Repository;
 using Zxcvbn;
+using Entity.Models; 
+
 
 namespace Services
 {

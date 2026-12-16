@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Services;
 using MYDTO;
 using AutoMapper;   
+using Entity.Models;
 
 namespace MyWebApi.Controllers
 {
@@ -44,7 +45,7 @@ namespace MyWebApi.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<ActionResult<LoginUserRequestDTO>> PostLogin([FromBody] Login login)
+        public async Task<ActionResult<UserResponseDTO>> PostLogin([FromBody] Login login)
         {
             var user = await userservice.PostLoginAsync(login);
 
@@ -55,14 +56,14 @@ namespace MyWebApi.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<UserRequestDTO>> Post([FromBody] User user)
+        public async Task<ActionResult<UserResponseDTO>> Post([FromBody] User user)
         {
             var createdUser = await userservice.PostAsync(user);
 
             if (createdUser == null)
                 return Conflict("כתובת האימייל כבר קיימת");
 
-            return CreatedAtAction(nameof(Get), new { id = createdUser.id }, _mapper.Map<UserRequestDTO>(createdUser));
+            return CreatedAtAction(nameof(Get), new { id = createdUser.Id }, _mapper.Map<UserResponseDTO>(createdUser));
         }
 
         [HttpPut("{id}")]

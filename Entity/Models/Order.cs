@@ -3,15 +3,19 @@
 using System;
 using System.Collections.Generic;
 
-namespace MyWebApi.Models;
+namespace Entity.Models;
 
 public partial class Order
 {
-    public int id { get; set; }
+    public int Id { get; set; }
 
-    public DateOnly? orderDate { get; set; }
+    public DateOnly? OrderDate { get; set; }
 
-    public int? orderSum { get; set; }
+    public decimal? TotalSum { get; set; }
+
+    public int? UserId { get; set; }
 
     public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+
+    public virtual User User { get; set; }
 }

@@ -3,11 +3,11 @@
 using System;
 using System.Collections.Generic;
 
-namespace MyWebApi.Models;
+namespace Entity.Models;
 
 public partial class OrderItem
 {
-    public int id { get; set; }
+    public int Id { get; set; }
 
     public int ProductId { get; set; }
 

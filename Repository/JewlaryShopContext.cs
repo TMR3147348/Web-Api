@@ -4,14 +4,10 @@ using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 
-namespace MyWebApi.Models;
+namespace Entity.Models;
 
 public partial class JewlaryShopContext : DbContext
 {
-    public JewlaryShopContext()
-    {
-    }
-
     public JewlaryShopContext(DbContextOptions<JewlaryShopContext> options)
         : base(options)
     {
@@ -31,17 +27,31 @@ public partial class JewlaryShopContext : DbContext
     {
         modelBuilder.Entity<Category>(entity =>
         {
-            entity.Property(e => e.category_name).HasMaxLength(20);
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.CategoryName)
+                .HasMaxLength(20)
+                .HasColumnName("category_name");
         });
 
         modelBuilder.Entity<Order>(entity =>
         {
-            entity.Property(e => e.id).ValueGeneratedNever();
+            entity.Property(e => e.Id)
+                .ValueGeneratedNever()
+                .HasColumnName("id");
+            entity.Property(e => e.OrderDate).HasColumnName("orderDate");
+            entity.Property(e => e.TotalSum).HasColumnType("decimal(18, 0)");
+            entity.Property(e => e.UserId).HasColumnName("userId");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Orders)
+                .HasForeignKey(d => d.UserId)
+                .HasConstraintName("FK_Orders_Users");
         });
 
         modelBuilder.Entity<OrderItem>(entity =>
         {
             entity.ToTable("OrderItem");
+
+            entity.Property(e => e.Id).HasColumnName("id");
 
             entity.HasOne(d => d.Order).WithMany(p => p.OrderItems)
                 .HasForeignKey(d => d.OrderId)
@@ -55,8 +65,10 @@ public partial class JewlaryShopContext : DbContext
 
         modelBuilder.Entity<Product>(entity =>
         {
+            entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Description).HasMaxLength(100);
             entity.Property(e => e.ImageUrl).HasMaxLength(20);
+            entity.Property(e => e.Price).HasColumnName("price");
             entity.Property(e => e.ProductName).HasMaxLength(20);
 
             entity.HasOne(d => d.Category).WithMany(p => p.Products)
@@ -66,6 +78,7 @@ public partial class JewlaryShopContext : DbContext
 
         modelBuilder.Entity<User>(entity =>
         {
+            entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Email)
                 .HasMaxLength(20)
                 .IsFixedLength();

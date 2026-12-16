@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using MYDTO;
-using MyWebApi.Models;
+using Entity.Models;
 
 namespace MyWebApi
 {
@@ -16,7 +16,7 @@ namespace MyWebApi
                     destination => destination.CategoryName,
                     options => options.MapFrom(
                         source => source.Category != null
-                            ? source.Category.category_name
+                            ? source.Category.CategoryName
                             : string.Empty));
             CreateMap<OrderItem, OrderItemResponseDTO>()
                 .ForMember(

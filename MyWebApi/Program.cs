@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using MyWebApi.Models;
+using Entity.Models;
 using Repository;
 using Services;
 using MYDTO;

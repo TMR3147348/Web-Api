@@ -1,5 +1,5 @@
 ﻿using Entity;
-
+using Entity.Models; 
 namespace Repository
 {
     public interface IUserRepository

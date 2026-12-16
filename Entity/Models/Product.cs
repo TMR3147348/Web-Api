@@ -3,17 +3,17 @@
 using System;
 using System.Collections.Generic;
 
-namespace MyWebApi.Models;
+namespace Entity.Models;
 
 public partial class Product
 {
-    public int id { get; set; }
+    public int Id { get; set; }
 
     public string ProductName { get; set; }
 
     public int? CategoryId { get; set; }
 
-    public int? price { get; set; }
+    public int? Price { get; set; }
 
     public string Description { get; set; }
 

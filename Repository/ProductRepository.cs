@@ -1,6 +1,6 @@
 ﻿using Entity;
 using Microsoft.EntityFrameworkCore;
-using MyWebApi.Models;
+using Entity.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,10 +25,10 @@ namespace Repository
 
                 var query = db.Products.Where(product =>
                 (desc == null ? (true) : (product.Description.Contains(desc)))
-                && ((minPrice == null) ? (true) : (product.price >= minPrice))
-                && ((maxPrice == null) ? (true) : (product.price <= maxPrice))
+                && ((minPrice == null) ? (true) : (product.Price >= minPrice))
+                && ((maxPrice == null) ? (true) : (product.Price <= maxPrice))
                 && ((categoryIds == null || categoryIds.Length == 0) ? (true) : (categoryIds.Contains(product.CategoryId))))
-                .OrderBy(product => product.price);
+                .OrderBy(product => product.Price);
 
                 Console.WriteLine(query.ToQueryString());
                 List<Product> products = await query.Include(product => product.Category)
