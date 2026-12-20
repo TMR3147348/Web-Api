@@ -4,12 +4,12 @@ using Repository;
 using Services;
 using MYDTO;
 using AutoMapper;
-
+using NLog.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
+builder.Host.UseNLog();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -28,6 +28,8 @@ builder.Services.AddDbContext<JewlaryShopContext>(option =>
 option.UseSqlServer(builder.Configuration.GetConnectionString("Home")),ServiceLifetime.Transient);
 
 var app = builder.Build();
+
+app.Logger.LogInformation("The application has started");
 // Configure the HTTP request pipeline.
 
 if (app.Environment.IsDevelopment())

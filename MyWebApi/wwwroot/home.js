@@ -15,7 +15,7 @@ async function getResponse() {
         body: JSON.stringify(postData)
     });
     if (!responsePost.ok)
-    { throw new Error(`HTTP error! status:' ${responsePost.status()}`) }
+    { throw new Error(`HTTP error! status:' ${responsePost.status}`) }
     const res = await responsePost.json();
     //console.log('post data:', res);
     //console.log(typeof(res))
@@ -60,8 +60,8 @@ async function put() {
     const email = document.querySelector(".email").value;
     const postData = {
         id: Number(id),
-        firstname: firstname || currentUser.firstname,
-        lastname: lastname || currentUser.lastname,
+        firstName: firstname || currentUser.firstName,
+        lastName: lastname || currentUser.lastName,
         password: password || currentUser.password,
         email: email || currentUser.email
     };

@@ -11,6 +11,8 @@ namespace Services
         Task<User?> GetAsync(int id);
         Task<User?> PostAsync(User user);
         Task<User?> PostLoginAsync(Login login);
-        Task<bool> PutAsync(int id, User user);
+        Task<bool?> PutAsync(int id, User user);
+        Task<bool> UserHasOrdersAsync(int id);
+        bool IsPasswordStrong(string password);
     }
 }

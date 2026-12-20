@@ -1,4 +1,5 @@
 ﻿using Entity.Models;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,7 +20,10 @@ namespace Repository
         {
             await db.Orders.AddAsync(order);
             await db.SaveChangesAsync();
-            return order;
+            return await db.Orders
+                .Include(o => o.OrderItems)
+                     .ThenInclude(i => i.Product)
+                .FirstAsync(o => o.Id == order.Id);
         }
 
         

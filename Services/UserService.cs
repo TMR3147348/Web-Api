@@ -2,17 +2,19 @@
 using Repository;
 using Zxcvbn;
 using Entity.Models; 
-
+using Microsoft.Extensions.Configuration;
 
 namespace Services
 {
     public class UserService : IUserService
     {
-        private readonly IUserRepository repository;
+        IUserRepository repository;
+        IConfiguration configuration;
 
-        public UserService(IUserRepository repository)
+        public UserService(IUserRepository repository, IConfiguration configuration)
         {
-            this.repository = repository;
+             this.repository = repository;
+             this.configuration = configuration;
         }
 
         public Task<List<User>> GetAsync()
@@ -34,6 +36,11 @@ namespace Services
             return score;
         }
 
+       public bool IsPasswordStrong(string password)
+        {
+            int minScore = int.Parse(configuration["PasswordStrength"]);
+            return PostCheck(password) >= minScore;
+        }
         public Task<User?> PostLoginAsync(Login login)
         {
             return repository.PostLoginAsync(login);
@@ -44,7 +51,7 @@ namespace Services
             return repository.AddUserAsync(user);
         }
 
-        public Task<bool> PutAsync(int id, User user)
+        public Task<bool?> PutAsync(int id, User user)
         {
             return repository.UpdateUserAsync(id, user);
         }
@@ -52,6 +59,11 @@ namespace Services
         public Task<bool> DeleteAsync(int id)
         {
             return repository.DeleteUserAsync(id);
+        }
+
+        public Task<bool> UserHasOrdersAsync(int id)
+        {
+            return repository.UserHasOrdersAsync(id);
         }
     }
 }

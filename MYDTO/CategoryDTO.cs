@@ -2,8 +2,8 @@
 {
     
         public record CategoryDTO(
-            int id,
-            string category_name
+            int Id,
+            string CategoryName
         );
     
 }

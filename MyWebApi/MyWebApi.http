@@ -1,6 +1,6 @@
 @MyWebApi_HostAddress = http://localhost:5211
 
-GET {{MyWebApi_HostAddress}}/weatherforecast/
+GET {{MyWebApi_HostAddress}}/
 Accept: application/json
 
 ###

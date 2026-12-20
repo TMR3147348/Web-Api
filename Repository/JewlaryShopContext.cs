@@ -36,10 +36,9 @@ public partial class JewlaryShopContext : DbContext
         modelBuilder.Entity<Order>(entity =>
         {
             entity.Property(e => e.Id)
-                .ValueGeneratedNever()
                 .HasColumnName("id");
             entity.Property(e => e.OrderDate).HasColumnName("orderDate");
-            entity.Property(e => e.TotalSum).HasColumnType("decimal(18, 0)");
+            entity.Property(e => e.TotalSum).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.UserId).HasColumnName("userId");
 
             entity.HasOne(d => d.User).WithMany(p => p.Orders)
@@ -67,7 +66,7 @@ public partial class JewlaryShopContext : DbContext
         {
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Description).HasMaxLength(100);
-            entity.Property(e => e.ImageUrl).HasMaxLength(20);
+            entity.Property(e => e.ImageUrl).HasMaxLength(200);
             entity.Property(e => e.Price).HasColumnName("price");
             entity.Property(e => e.ProductName).HasMaxLength(20);
 

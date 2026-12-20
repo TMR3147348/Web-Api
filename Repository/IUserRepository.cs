@@ -9,6 +9,7 @@ namespace Repository
         Task<User?> GetUserByIdAsync(int id);
         Task<List<User>> GetUsersAsync();
         Task<User?> PostLoginAsync(Login login);
-        Task<bool> UpdateUserAsync(int id, User user);
+        Task<bool?> UpdateUserAsync(int id, User user);
+        Task<bool> UserHasOrdersAsync(int id);
     }
 }

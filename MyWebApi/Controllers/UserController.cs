@@ -11,13 +11,15 @@ namespace MyWebApi.Controllers
     [ApiController]
     public class UserController : ControllerBase
     {
-        private readonly IUserService userservice;
-        private readonly IMapper _mapper;
+        IUserService userservice;
+        IMapper _mapper;
+        ILogger<UserController> _logger;
 
-        public UserController(IUserService userService, IMapper mapper)
+        public UserController(IUserService userService, IMapper mapper,ILogger<UserController> logger)
         {
             userservice = userService;
             _mapper = mapper;
+            _logger=logger;
         }
 
         [HttpGet]
@@ -45,19 +47,23 @@ namespace MyWebApi.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<ActionResult<UserResponseDTO>> PostLogin([FromBody] Login login)
+        public async Task<ActionResult<UserResponseDTO>> PostLogin([FromBody] LoginUserRequestDTO loginDto)
         {
+            var login = _mapper.Map<Login>(loginDto);
             var user = await userservice.PostLoginAsync(login);
 
             if (user == null)
                 return Unauthorized("האימייל או הסיסמה אינם נכונים");
 
-            return Ok(user);
+            return Ok(_mapper.Map<UserResponseDTO>(user));
         }
 
         [HttpPost]
-        public async Task<ActionResult<UserResponseDTO>> Post([FromBody] User user)
+        public async Task<ActionResult<UserResponseDTO>> Post([FromBody] UserRequestDTO userDto)
         {
+            if (!userservice.IsPasswordStrong(userDto.Password))
+                return BadRequest("הסיסמה חלשה מדי");
+            var user = _mapper.Map<User>(userDto);
             var createdUser = await userservice.PostAsync(user);
 
             if (createdUser == null)
@@ -67,12 +73,18 @@ namespace MyWebApi.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Put(int id, [FromBody] User user)
+        public async Task<IActionResult> Put(int id, [FromBody] UserUpdateRequestDTO userDto)
         {
+            if (userDto.Password != null && !userservice.IsPasswordStrong(userDto.Password))
+                return BadRequest("הסיסמה חלשה מדי");
+            var user = _mapper.Map<User>(userDto);
             var updated = await userservice.PutAsync(id, user);
 
-            if (!updated)
-                return NotFound($"המשתמש {id} לא נמצא או שכתובת האימייל כבר קיימת");
+            if (updated == null)
+                return NotFound($"המשתמש {id} לא נמצא");
+
+            if (updated == false)
+                return Conflict("כתובת האימייל כבר קיימת");
 
             return NoContent();
         }
@@ -80,6 +92,9 @@ namespace MyWebApi.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
+            
+            if (await userservice.UserHasOrdersAsync(id))
+                  return Conflict($"לא ניתן למחוק את המשתמש {id} כי יש לו הזמנות");
             var deleted = await userservice.DeleteAsync(id);
 
             if (!deleted)

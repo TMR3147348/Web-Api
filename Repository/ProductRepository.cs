@@ -30,7 +30,7 @@ namespace Repository
                 && ((categoryIds == null || categoryIds.Length == 0) ? (true) : (categoryIds.Contains(product.CategoryId))))
                 .OrderBy(product => product.Price);
 
-                Console.WriteLine(query.ToQueryString());
+                //Console.WriteLine(query.ToQueryString());
                 List<Product> products = await query.Include(product => product.Category)
                     .Skip((position - 1) * skip).Take(skip).ToListAsync();
                 var total = await query.CountAsync();

@@ -69,7 +69,7 @@ namespace Repository
             var dbUser = await db.Users.FirstOrDefaultAsync(existingUser => existingUser.Id == id);
 
             if (dbUser == null)
-                return false;
+                return null;
 
             var emailAlreadyExists = await db.Users
                 .AnyAsync(existingUser => existingUser.Email == user.Email && existingUser.Id != id);
@@ -77,10 +77,10 @@ namespace Repository
             if (emailAlreadyExists)
                 return false;
 
-            dbUser.Email = user.Email;
-            dbUser.Password = user.Password;
-            dbUser.FirstName = user.FirstName;
-            dbUser.LastName = user.LastName;
+            dbUser.Email = user.Email ?? dbUser.Email;
+            dbUser.Password = user.Password ?? dbUser.Password;
+            dbUser.FirstName = user.FirstName ?? dbUser.FirstName;
+            dbUser.LastName = user.LastName ?? dbUser.LastName;
 
             await db.SaveChangesAsync();
             return true;
@@ -98,6 +98,9 @@ namespace Repository
             return true;
         }
 
-        
+        public async Task<bool> UserHasOrdersAsync(int id)
+        {
+            return await db.Orders.AnyAsync(order => order.UserId == id);
+        }
     }
 }
