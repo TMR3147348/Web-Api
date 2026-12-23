@@ -41,6 +41,7 @@ namespace MyWebApi.Controllers
         }
 
         [HttpPost("Check")]
+        //The assignment asks all controller actions to be async and return Task: this one returns ActionResult<int> directly, so change the return type to Task<ActionResult<int>>
         public ActionResult<int> PostCheck([FromBody] string password)
         {
             return Ok(userservice.PostCheck(password));
